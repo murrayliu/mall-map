@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>傳奇地圖 — 全球必逛百貨公司</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <header class="top-nav">
+    <div class="nav-brand">
+      <span class="nav-logo">◈</span>
+      <span class="nav-title">傳奇地圖</span>
+    </div>
+
+    <div class="nav-center">
+      <div class="search-wrapper">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input id="search-input" type="search" placeholder="搜尋百貨或城市…" autocomplete="off" aria-label="搜尋百貨公司">
+        <button id="search-clear" class="search-clear" aria-label="清除搜尋" hidden>✕</button>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <button id="btn-heatmap" class="btn-mode" aria-label="切換熱力圖模式" title="熱力圖模式">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+          <path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6z" stroke-width="0" fill="currentColor" opacity="0.3"/>
+          <path d="M12 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" stroke-width="0" fill="currentColor" opacity="0.7"/>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+        </svg>
+        <span>熱力圖</span>
+      </button>
+
+      <button id="btn-gallery" class="btn-mode" aria-label="美術館模式" title="美術館模式">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="m9 9 5 5m0-5-5 5"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+        </svg>
+        <span>美術館</span>
+      </button>
+
+      <button id="btn-surprise" class="btn-surprise" aria-label="隨機探索">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span>隨機探索</span>
+      </button>
+
+      <button id="btn-wishlist-toggle" class="btn-wishlist-toggle" aria-label="我的清單">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span id="wishlist-count" class="wishlist-count" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FILTER BAR -->
+  <nav class="filter-bar" aria-label="依地區篩選">
+    <button class="filter-pill active" data-region="all">全部 <span class="pill-count" id="count-all">25</span></button>
+    <button class="filter-pill" data-region="europe">歐洲 <span class="pill-count" id="count-europe"></span></button>
+    <button class="filter-pill" data-region="americas">美洲 <span class="pill-count" id="count-americas"></span></button>
+    <button class="filter-pill" data-region="asia">亞洲 <span class="pill-count" id="count-asia"></span></button>
+    <button class="filter-pill" data-region="middle-east">中東 <span class="pill-count" id="count-middle-east"></span></button>
+  </nav>
+
+  <!-- MAP BADGE -->
+  <div id="map-badge" class="map-badge">
+    <span id="badge-count">25</span> 間百貨公司
+  </div>
+
+  <!-- MAP -->
+  <main id="map" aria-label="全球百貨公司地圖"></main>
+
+  <!-- DETAIL PANEL -->
+  <aside id="detail-panel" class="detail-panel" aria-label="百貨公司詳情" aria-hidden="true">
+    <button id="panel-close" class="panel-close" aria-label="關閉">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <div class="panel-hero">
+      <div id="panel-photo" class="panel-photo"></div>
+      <div class="panel-hero-overlay">
+        <span id="panel-region-tag" class="panel-region-tag"></span>
+        <h1 id="panel-name" class="panel-name"></h1>
+        <p id="panel-name-ch" class="panel-name-ch"></p>
+        <p id="panel-location" class="panel-location"></p>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="panel-meta-row">
+        <span id="panel-year" class="panel-meta-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          <span></span>
+        </span>
+        <button id="btn-heart" class="btn-heart" aria-label="加入清單" aria-pressed="false">
+          <svg id="heart-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </button>
+      </div>
+
+      <p id="panel-description" class="panel-description"></p>
+
+      <div class="panel-highlights">
+        <h3 class="panel-section-title">亮點特色</h3>
+        <ul id="panel-highlights-list" class="highlights-list"></ul>
+      </div>
+
+      <a id="panel-website" class="panel-website-btn" href="#" target="_blank" rel="noopener">
+        前往官方網站
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- WISHLIST OVERLAY -->
+  <div id="wishlist-overlay" class="wishlist-overlay" aria-label="我的願望清單" hidden>
+    <div class="wishlist-header">
+      <h2 class="wishlist-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:var(--color-accent-red)">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        我的願望清單
+      </h2>
+      <button id="btn-wishlist-close" class="btn-wishlist-close" aria-label="關閉清單">✕</button>
+    </div>
+    <div id="wishlist-grid" class="wishlist-grid"></div>
+    <p id="wishlist-empty" class="wishlist-empty" hidden>還沒有收藏任何百貨。點擊地圖上的圖釘，再按下愛心即可收藏。</p>
+  </div>
+
+  <!-- GALLERY OVERLAY -->
+  <div id="gallery-overlay" class="gallery-overlay" aria-label="美術館模式" hidden>
+    <button id="gallery-close" class="gallery-close" aria-label="關閉美術館">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <button id="gallery-prev" class="gallery-nav gallery-prev" aria-label="上一間">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+    </button>
+    <button id="gallery-next" class="gallery-nav gallery-next" aria-label="下一間">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m9 18 6-6-6-6"/>
+      </svg>
+    </button>
+
+    <div id="gallery-slide" class="gallery-slide">
+      <div id="gallery-illustration" class="gallery-illustration"></div>
+      <div class="gallery-content">
+        <span id="gallery-counter" class="gallery-counter"></span>
+        <span id="gallery-region-tag" class="gallery-region-tag"></span>
+        <h2 id="gallery-name" class="gallery-name"></h2>
+        <p id="gallery-name-ch" class="gallery-name-ch"></p>
+        <p id="gallery-city" class="gallery-city"></p>
+        <p id="gallery-desc" class="gallery-desc"></p>
+        <button id="gallery-goto" class="gallery-goto-btn">
+          在地圖上查看
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="gallery-dots" class="gallery-dots"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" aria-live="assertive" role="alert" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
